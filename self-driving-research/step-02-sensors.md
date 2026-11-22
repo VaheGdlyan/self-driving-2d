@@ -1,23 +1,49 @@
 # Step 2 — Sensors: How a Car Sees
 
-Status: Research in progress.
-
 ## Sensor Comparison
 
-_To be completed after studying all six sensors._
+| Sensor | What it measures | How it works (one sentence) | Typical range | Strong at | Fooled or blinded by | Rough price |
+|---|---|---|---|---|---|---|
+| Camera | Incoming light intensity and color information. | A lens focuses light onto an image sensor, which converts incoming photons into electrical signals and then digital pixel values. | Variable; nearby to hundreds of meters, depending on the camera and conditions. | Detailed visual information: colors, textures, traffic signs, and road markings. | Poor lighting, glare, fog, heavy rain, snow, and obstructed lenses. | Cheap |
+| Radar | Object distance, relative radial velocity, and direction. | Antennas transmit radio waves and receive reflections, which are processed to estimate distance, radial velocity, and direction. | Variable; short-range to approximately 300 m or more. | Long-range detection, radial velocity measurement, and operation in poor visibility. | Weak reflections, multipath, radar interference, and limited resolution. | Medium |
+| LiDAR | Distances to surrounding surfaces, used to construct 3D point clouds. | Emits laser light, measures reflection return times, and combines distances with beam directions to construct 3D point clouds. | Variable; up to approximately 200–300 m for some long-range automotive models. | Accurate distance measurement and detailed 3D mapping of objects and road geometry. | Fog, heavy rain, snow, low-reflectivity or transparent surfaces, and sensor obstruction. | Expensive |
+| Ultrasonic | Distance to nearby objects, calculated from sound-wave echo travel time. | A piezoelectric transducer emits ultrasonic waves, detects returning echoes, and uses their travel time to calculate distance. | Approximately 0.1–5 m. | Short-range obstacle detection, parking assistance, and low-speed maneuvering. | Angled or sound-absorbing surfaces, temperature changes, weak echoes, and near-field blind zones. | Cheap |
+| GPS/GNSS | Satellite signal timing (pseudoranges), used to estimate geographic position. | Uses radio signals from multiple satellites to calculate pseudoranges and estimate position and receiver clock offset. | Global coverage; not an obstacle-ranging sensor. | Global positioning, navigation, and geographic localization. | Tunnels, tall buildings, multipath reflections, atmospheric delays, and radio interference. | Cheap |
+| IMU (accelerometer + gyroscope) | Specific force and angular velocity along and around three axes. | A MEMS accelerometer senses suspended-mass displacement, while a vibrating MEMS gyroscope uses the Coriolis effect to measure rotation. | Not distance-based; sensor-specific acceleration and rotation limits. | Continuous, rapid motion tracking without external signals, including during GNSS outages. | Sensor bias, noise, vibrations, temperature changes, and accumulated drift. | Cheap |
 
-## Real Vehicle Sensor Locations
 
-_To be completed._
+## Sensor Placement on a Real Autonomous Vehicle
 
-## Camera-Only vs. Multi-Sensor Approaches
+![Autonomous vehicle with labeled sensors](assets/real-self-driving-car.png)
 
-_To be completed._
+The sensors are positioned to support different driving tasks:
 
-## Connection to Our 2D Vehicle
+- **Camera:** Mounted high to provide a clear view of the surroundings.
+- **LiDAR:** Roof-mounted for wide coverage and 3D distance measurements.
+- **Radar:** Mounted at the front to detect objects and their relative motion.
+- **GPS/GNSS:** The antenna is roof-mounted for better satellite signal reception, while the receiver is inside the vehicle.
+- **IMU:** Located inside the vehicle to measure acceleration and rotation.
 
-_To be completed._
+**Ultrasonic sensors** are commonly mounted near vehicle bumpers for short-range obstacle detection, but they are not identified in this photograph.
 
-## References
+The GNSS receiver and IMU are labeled by their locations; their internal components are not visible in the image. The photograph also identifies a 4G/LTE modem, which supports communication rather than directly sensing the environment.
 
-_To be added._
+**Image source:** Institute of Navigation, *Satellite Navigation in an Autonomous Vehicle*, slide 54.
+
+**Source:** https://alberta.ion.org/wp-content/uploads/2021/11/20211215-ION-AB-Xona.pdf
+
+
+## Camera-Only vs. Camera, LiDAR, and Radar: Which Approach Is Better?
+
+The camera-only approach offers a simpler and cheaper hardware system. Cameras capture detailed information about the environment, including colors, road markings, traffic signs, and surrounding objects. This approach is similar to how humans mainly use vision while driving. However, cameras have limitations in bad weather and poor lighting. They also need advanced software to estimate distances and understand the environment. Therefore, simpler hardware does not always mean simpler software.
+
+On the other hand, combining cameras, LiDAR, and radar allows the vehicle to sense the environment in different ways. Cameras provide visual details, LiDAR measures distances and creates 3D maps, while radar detects objects and their relative speed, even in poor visibility. Combining these measurements can improve the vehicle's understanding of its surroundings, especially when one sensor becomes unreliable. However, this approach requires more expensive equipment, stronger computing systems, and complex software to combine and check the measurements.
+
+**In my opinion, combining different sensors is the better approach** because the additional information and reliability are worth the higher cost and complexity. Waymo is a strong real-world example of this approach. Its Level 4 robotaxis had completed 271.3 million fully driverless miles through June 2026. This shows that the combined-sensor approach can work successfully in real driving conditions, although it does not guarantee complete safety or prove that camera-only systems cannot succeed.
+
+**Source:** [Waymo — Safety Impact](https://waymo.com/safety/impact/) 
+
+
+## Simulated Sensor vs. Real-World Sensor
+
+The simulated sensor is most similar to a camera because both use visual information to detect colors and road markings. However, a real camera captures images that require further processing, while our simulated sensor directly checks the color of the floor ahead.
