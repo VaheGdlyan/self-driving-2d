@@ -1,3 +1,10 @@
+## Self-Driving Car — Closed-Loop Diagram
+
+![Hand-drawn self-driving car closed-loop diagram](assets/self-driving-loop.jpg)
+
+*Figure 1. Hand-drawn illustration of the Sense → Perceive → Plan → Act cycle, showing how the vehicle's actions change its surroundings and generate new sensor measurements.*
+
+
 ## Human Driver vs. Self-Driving Car
 
 | Step | What a human driver uses | What a self-driving car uses | What goes in → what comes out |
