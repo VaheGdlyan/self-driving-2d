@@ -15,7 +15,7 @@ BG_COLOR = (235, 235, 225)       # light floor
 LINE_COLOR = (40, 40, 40)        # dark line the car must follow
 CAR_COLOR = (220, 60, 50)
 SENSOR_COLOR = (0, 120, 255)
-FPS = 60                         # loop runs 60 times per second
+FPS = 60                      # loop runs 60 times per second
 TURN_RATE = 4.0                  # degrees the car turns per frame at full steer
 START = (450, 115, 0)            # x, y, heading (degrees, 0 = pointing right)
 
@@ -29,8 +29,12 @@ class Car:
 
     def move(self, steer):
         """steer: -1.0 = full left, 0.0 = straight, +1.0 = full right."""
-        # TODO Step 7: turn the car, then move it forward along its heading.
-        pass
+        steer = max(-1.0, min(1.0, steer)) # keep steer between -1 and +1
+        self.heading += steer * TURN_RATE # 1. turn
+        rad = math.radians(self.heading) # 2. degrees to radians
+        self.x += math.cos(rad) * self.speed # 3. move forward in x
+        self.y += math.sin(rad) * self.speed # and in y
+
 
     def draw(self, screen):
         rad = math.radians(self.heading)
@@ -117,6 +121,10 @@ def main():
                 elif event.key == pygame.K_r:
                     car = Car(*START)
                     frames_off_line = 0
+                elif event.key == pygame.K_UP:
+                    car.speed = car.speed + 0.5
+                elif event.key == pygame.K_DOWN:
+                    car.speed = max(car.speed - 0.5, 0.0)
 
         readings = read_sensors(car, track)                         # SENSE
         steer = brain(readings) if autopilot else keyboard_steer()  # THINK
