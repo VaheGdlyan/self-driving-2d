@@ -18,6 +18,8 @@ SENSOR_COLOR = (0, 120, 255)
 FPS = 60                      # loop runs 60 times per second
 TURN_RATE = 4.0                  # degrees the car turns per frame at full steer
 START = (450, 115, 0)            # x, y, heading (degrees, 0 = pointing right)
+SENSOR_ANGLES = [-30, 30]
+SENSOR_DISTANCE = 25             # pixels ahead of the car
 
 
 class Car:
@@ -61,14 +63,25 @@ def make_track():
 # ---------------- SENSE ----------------
 def sensor_points(car):
     """Return a list of (x, y) points just ahead of the car."""
-    # TODO Step 8
-    return []
+    points = []
+    for angle in SENSOR_ANGLES:
+        angle_rad = math.radians(car.heading + angle)
+        sx = car.x + math.cos(angle_rad) * SENSOR_DISTANCE
+        sy = car.y + math.sin(angle_rad) * SENSOR_DISTANCE
+        points.append((sx, sy))
+    return points
 
 
 def read_sensors(car, track):
     """Return one True/False per sensor point: is it on the dark line?"""
-    # TODO Step 8
-    return []
+    boolean_readings = []
+    for sx, sy in sensor_points(car): 
+        if not on_line (track, sx, sy):
+            boolean_readings.append(False)
+        else:
+            boolean_readings.append(True)  
+
+    return boolean_readings
 
 
 # ---------------- THINK ----------------
