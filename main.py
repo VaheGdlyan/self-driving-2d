@@ -85,11 +85,22 @@ def read_sensors(car, track):
 
 
 # ---------------- THINK ----------------
+last_steer = 0.0
+
 def brain(readings):
     """Turn the sensor readings into a steering value from -1.0 to +1.0."""
-    # TODO Step 9
-    return 0.0
+    global last_steer
 
+    left, right = readings[0], readings[-1]
+    if left and right: 
+        last_steer = 0.0
+    elif left and not right: 
+        last_steer = -1.0
+    elif not left and right: 
+        last_steer = 1.0
+
+    return last_steer
+    
 
 # ---------------- Manual driving ----------------
 def keyboard_steer():
@@ -110,6 +121,7 @@ def on_line(track, x, y):
 
 
 def main():
+    global last_steer
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Self-driving 2D car")
@@ -120,6 +132,7 @@ def main():
     autopilot = False
     frames_off_line = 0
     steer = 0.0
+    last_steer = 0.0
 
     running = True
     while running:
@@ -134,6 +147,7 @@ def main():
                 elif event.key == pygame.K_r:
                     car = Car(*START)
                     frames_off_line = 0
+                    last_steer = 0.0
                 elif event.key == pygame.K_UP:
                     car.speed = car.speed + 0.5
                 elif event.key == pygame.K_DOWN:
@@ -145,7 +159,6 @@ def main():
 
         if not on_line(track, car.x, car.y):
             frames_off_line += 1
-
         screen.blit(track, (0, 0))
         car.draw(screen)
         for (sx, sy) in sensor_points(car):
