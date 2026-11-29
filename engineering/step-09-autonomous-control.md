@@ -75,6 +75,10 @@ A screen recording documents **three consecutive autonomous laps at speed 2**, w
 
 **[Watch the autonomous three-lap demonstration](assets/step-09-autonomous-three-laps.mp4)**
 
+https://github.com/user-attachments/assets/6cb750b1-4c9f-4421-9afb-2961b55c72b3
+
+
+
 The recording provides visual evidence of the integrated SENSE → THINK → ACT loop operating without manual steering.
 
 ## 5. Engineering Analysis
