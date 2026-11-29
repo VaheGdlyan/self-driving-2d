@@ -7,6 +7,7 @@ Keys: Left/Right arrows = steer   A = autopilot on/off   R = reset   Esc = quit
 
 import math
 import pygame
+import random
 
 
 # ---------------- Settings ----------------
@@ -17,9 +18,36 @@ CAR_COLOR = (220, 60, 50)
 SENSOR_COLOR = (0, 120, 255)
 FPS = 60                      # loop runs 60 times per second
 TURN_RATE = 4.0                  # degrees the car turns per frame at full steer
-START = (450, 115, 0)            # x, y, heading (degrees, 0 = pointing right)
-SENSOR_ANGLES = [-30, 30]
-SENSOR_DISTANCE = 25             # pixels ahead of the car
+TRACK_MODE = "custom"  # Change to "oval" for the original track.
+TRACK_WIDTH = 30
+START = (450, 110, 0) if TRACK_MODE == "custom" else (450, 115, 0)
+SENSOR_ANGLES = [-40, -20, 0, 20, 40]
+SENSOR_DISTANCE = 25
+KP = 0.05                    # pixels ahead of the car
+LAP_CHECKPOINT = (555, 480) if TRACK_MODE == "custom" else (450, 485)
+CHECKPOINT_RADIUS = 65 if TRACK_MODE == "custom" else 70
+START_GATE_TOLERANCE = 35 if TRACK_MODE == "custom" else 40
+MIN_SPEED = 2.0
+MAX_SPEED = 4.0
+MAX_ACCELERATION = 0.05
+MAX_DECELERATION = 0.12
+NOISE_PROBABILITY = 0.05
+
+
+
+CUSTOM_WAYPOINTS = [
+    (310, 110),  # Upper straight approaches start/finish
+    (760, 110),  # Technical corner 1: ~90 degrees
+    (760, 385),
+    (650, 480),
+    (470, 480),
+    (385, 370),  # Inner direction-change section
+    (275, 370),
+    (190, 480),  # Technical corner 2: ~98 degrees
+    (130, 420),
+    (130, 220),
+    (240, 145),
+]
 
 
 class Car:
@@ -52,12 +80,74 @@ class Car:
         pygame.draw.polygon(screen, CAR_COLOR, [nose, left, right])
 
 
+def rounded_closed_path(vertices, radius=45, steps=10):
+    """Round polygon corners so the fixed-rate steering model can follow them."""
+    points = []
+    count = len(vertices)
+    for i, corner in enumerate(vertices):
+        before = vertices[(i - 1) % count]
+        after = vertices[(i + 1) % count]
+        dx1, dy1 = corner[0] - before[0], corner[1] - before[1]
+        dx2, dy2 = after[0] - corner[0], after[1] - corner[1]
+        len1, len2 = math.hypot(dx1, dy1), math.hypot(dx2, dy2)
+        ux, uy = dx1 / len1, dy1 / len1
+        vx, vy = dx2 / len2, dy2 / len2
+        turn = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+        if abs(turn) < 1e-6:
+            points.append(corner)
+            continue
+
+        trim = min(radius * math.tan(abs(turn) / 2), 0.42 * len1, 0.42 * len2)
+        actual_r = trim / math.tan(abs(turn) / 2)
+        start_x, start_y = corner[0] - ux * trim, corner[1] - uy * trim
+        side = 1 if turn > 0 else -1
+        cx, cy = start_x - uy * side * actual_r, start_y + ux * side * actual_r
+        starting_angle = math.atan2(start_y - cy, start_x - cx)
+
+        for j in range(steps + 1):
+            angle = starting_angle + turn * j / steps
+            points.append((round(cx + actual_r * math.cos(angle)),
+                           round(cy + actual_r * math.sin(angle))))
+    return points
+
+
 def make_track():
     """Draw the track once on its own surface, so sensors can read it."""
     track = pygame.Surface((WIDTH, HEIGHT))
     track.fill(BG_COLOR)
-    pygame.draw.ellipse(track, LINE_COLOR, (100, 100, 700, 400), 30)
+    if TRACK_MODE == "oval":
+        pygame.draw.ellipse(track, LINE_COLOR, (100, 100, 700, 400), 30)
+    else:
+        points = rounded_closed_path(CUSTOM_WAYPOINTS)
+        pygame.draw.lines(track, LINE_COLOR, True, points, TRACK_WIDTH)
+        for x, y in points:
+            pygame.draw.circle(track, LINE_COLOR, (x, y), TRACK_WIDTH // 2)
     return track
+
+
+def draw_track_decorations(screen, font):
+    """Draw visual details only on screen, leaving the sensor track untouched."""
+    if TRACK_MODE != "custom":
+        return
+    for x in range(40, WIDTH, 40):
+        pygame.draw.line(screen, (229, 230, 221), (x, 0), (x, HEIGHT))
+    for y in range(40, HEIGHT, 40):
+        pygame.draw.line(screen, (229, 230, 221), (0, y), (WIDTH, y))
+    points = rounded_closed_path(CUSTOM_WAYPOINTS)
+    pygame.draw.lines(screen, (202, 204, 195), True, points, TRACK_WIDTH + 8)
+    for x, y in points:
+        pygame.draw.circle(screen, (202, 204, 195), (x, y), (TRACK_WIDTH + 8) // 2)
+    pygame.draw.lines(screen, LINE_COLOR, True, points, TRACK_WIDTH)
+    for x, y in points:
+        pygame.draw.circle(screen, LINE_COLOR, (x, y), TRACK_WIDTH // 2)
+    for i in range(6):
+        color = (240, 240, 235) if i % 2 == 0 else (110, 110, 110)
+        pygame.draw.rect(screen, color, (START[0] - 4, START[1] - 15 + 5*i, 8, 5))
+    pygame.draw.circle(screen, (30, 118, 200), LAP_CHECKPOINT, 7, 2)
+    screen.blit(font.render("START / FINISH", True, (45, 95, 80)), (465, 64))
+    screen.blit(font.render("CHECKPOINT", True, (30, 118, 200)), (530, 515))
+    screen.blit(font.render("T1", True, (120, 92, 75)), (789, 85))
+    screen.blit(font.render("T2", True, (120, 92, 75)), (175, 515))
 
 
 # ---------------- SENSE ----------------
@@ -84,22 +174,121 @@ def read_sensors(car, track):
     return boolean_readings
 
 
+def add_sensor_noise(readings):
+    """Independently flip each Boolean reading with 5% probability."""
+    noisy_readings = []
+
+    for reading in readings:
+        if random.random() < NOISE_PROBABILITY:
+            noisy_readings.append(not reading)
+        else:
+            noisy_readings.append(reading)
+
+    return noisy_readings
+
+
+
+class SensorFilter:
+    """Accept a changed sensor value after three consecutive observations."""
+
+    def __init__(self):
+        self.stable = None
+        self.candidate = None
+        self.counts = None
+
+    def reset(self):
+        self.stable = None
+        self.candidate = None
+        self.counts = None
+
+    def update(self, readings):
+        if self.stable is None:
+            self.stable = list(readings)
+            self.candidate = list(readings)
+            self.counts = [0] * len(readings)
+            return self.stable.copy()
+
+        for i, reading in enumerate(readings):
+            if reading == self.stable[i]:
+                self.candidate[i] = reading
+                self.counts[i] = 0
+
+            elif reading == self.candidate[i]:
+                self.counts[i] += 1
+
+            else:
+                self.candidate[i] = reading
+                self.counts[i] = 1
+
+            if self.counts[i] >= 3:
+                self.stable[i] = self.candidate[i]
+                self.counts[i] = 0
+
+        return self.stable.copy()
+
+
 # ---------------- THINK ----------------
 last_steer = 0.0
 
 def brain(readings):
-    """Turn the sensor readings into a steering value from -1.0 to +1.0."""
     global last_steer
 
-    left, right = readings[0], readings[-1]
-    if left and right: 
-        last_steer = 0.0
-    elif left and not right: 
-        last_steer = -1.0
-    elif not left and right: 
-        last_steer = 1.0
+    active_angles = []
 
+    # Keep the angles of sensors that see the line.
+    for angle, detected in zip(SENSOR_ANGLES, readings):
+        if detected:
+            active_angles.append(angle)
+
+    if active_angles:
+        # Aim toward the average detected angle.
+        error = sum(active_angles) / len(active_angles)
+        steer = KP * error
+        # Limit steering to the car's allowed range.
+        last_steer = max(-1.0, min(1.0, steer))
+
+    # With no detection, keep the previous steering value.
     return last_steer
+
+
+
+def estimate_line_error(readings):
+    """Estimate the line direction from active sensor angles."""
+    active_angles = [
+        angle
+        for angle, detected in zip(SENSOR_ANGLES, readings)
+        if detected
+    ]
+
+    if not active_angles:
+        return None
+
+    return sum(active_angles) / len(active_angles)
+
+
+def adaptive_speed(error):
+    """Convert line-direction error into a target speed."""
+    if error is None:
+        return MIN_SPEED
+
+    normalized_error = min(abs(error) / 40.0, 1.0)
+
+    return MAX_SPEED - (
+        MAX_SPEED - MIN_SPEED
+    ) * normalized_error
+
+
+def update_speed(current_speed, target_speed):
+    """Approach the target speed with bounded acceleration/deceleration."""
+    difference = target_speed - current_speed
+
+    if difference > 0:
+        change = min(difference, MAX_ACCELERATION)
+    else:
+        change = max(difference, -MAX_DECELERATION)
+
+    return current_speed + change
+
     
 
 # ---------------- Manual driving ----------------
@@ -122,6 +311,9 @@ def on_line(track, x, y):
 
 def main():
     global last_steer
+    wobble = 0.0
+    prev_steer = 0.0 
+    frames = 0
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Self-driving 2D car")
@@ -130,9 +322,19 @@ def main():
     track = make_track()
     car = Car(*START)
     autopilot = False
+    adaptive_enabled = False
+    sensor_mode = "CLEAN"
+    sensor_filter = SensorFilter() 
+    sensor_filter.reset()
     frames_off_line = 0
     steer = 0.0
     last_steer = 0.0
+    lost_frames = 0
+    line_lost_stop = False
+    lap_count = 0
+    last_lap_time = None
+    lap_start_ms = pygame.time.get_ticks()
+    checkpoint_reached = False
 
     running = True
     while running:
@@ -144,22 +346,107 @@ def main():
                     running = False
                 elif event.key == pygame.K_a:
                     autopilot = not autopilot
+                    if not autopilot:
+                        lost_frames = 0
+                elif event.key == pygame.K_c:
+                    adaptive_enabled = not adaptive_enabled
+                elif event.key == pygame.K_n:
+                    modes = ["CLEAN", "NOISY", "FILTERED"]
+                    sensor_mode = modes[
+                       (modes.index(sensor_mode) + 1) % len(modes)
+                        ]
+                    sensor_filter.reset()
+
                 elif event.key == pygame.K_r:
                     car = Car(*START)
                     frames_off_line = 0
                     last_steer = 0.0
-                elif event.key == pygame.K_UP:
+                    wobble = 0.0
+                    prev_steer = 0.0
+                    frames = 0
+                    lost_frames = 0
+                    line_lost_stop = False
+                    lap_count = 0
+                    last_lap_time = None
+                    lap_start_ms = pygame.time.get_ticks()
+                    checkpoint_reached = False
+                    sensor_filter.reset()
+                elif event.key == pygame.K_UP and not line_lost_stop and not (autopilot and adaptive_enabled):
                     car.speed = car.speed + 0.5
-                elif event.key == pygame.K_DOWN:
+                elif event.key == pygame.K_DOWN and not (autopilot and adaptive_enabled):
                     car.speed = max(car.speed - 0.5, 0.0)
 
-        readings = read_sensors(car, track)                         # SENSE
+        clean_readings = read_sensors(car, track)
+
+        if sensor_mode == "CLEAN":
+            readings = clean_readings
+
+        elif sensor_mode == "NOISY":
+            readings = add_sensor_noise(clean_readings)
+
+        else:  # FILTERED
+            noisy_readings = add_sensor_noise(clean_readings)
+            readings = sensor_filter.update(noisy_readings)
+
+        if autopilot:
+            lost_frames = 0 if any(readings) else lost_frames + 1
+            if lost_frames >= 30:
+                line_lost_stop = True
+
         steer = brain(readings) if autopilot else keyboard_steer()  # THINK
-        car.move(steer)                                             # ACT
+
+        # Adaptive speed control
+        if autopilot and adaptive_enabled and not line_lost_stop:
+            error = estimate_line_error(readings)
+            # Missing perception may slow the car, but must never accelerate it.
+            target_speed = min(car.speed, MIN_SPEED) if error is None else adaptive_speed(error)
+            # Speeds outside the adaptive range approach it at the normal rate.
+            car.speed = update_speed(car.speed, target_speed)
+
+        # Safety always has priority
+        if line_lost_stop:
+            car.speed = 0.0
+            steer = 0.0
+
+        previous_x = car.x
+        car.move(steer)  # ACT
+
+        # Arm lap detection after visiting the checkpoint
+        distance = math.hypot(
+        car.x - LAP_CHECKPOINT[0],
+        car.y - LAP_CHECKPOINT[1]
+        )
+
+        if distance <= CHECKPOINT_RADIUS and on_line(track, car.x, car.y):
+            checkpoint_reached = True
+
+        # Detect crossing of the start line from left to right
+        crossed_start = (
+        previous_x < START[0] <= car.x
+        and abs(car.y - START[1]) <= START_GATE_TOLERANCE
+        and on_line(track, car.x, car.y)
+        )
+
+        if checkpoint_reached and crossed_start:
+            lap_count += 1
+
+            now = pygame.time.get_ticks()
+            last_lap_time = (now - lap_start_ms) / 1000.0
+            lap_start_ms = now
+
+            checkpoint_reached = False
+
+
+        # Steering-smoothness measurement
+        wobble += abs(steer - prev_steer)
+        prev_steer = steer
+        frames += 1
+
 
         if not on_line(track, car.x, car.y):
             frames_off_line += 1
         screen.blit(track, (0, 0))
+        draw_track_decorations(screen, font)
         car.draw(screen)
         for (sx, sy) in sensor_points(car):
             pygame.draw.circle(
@@ -167,11 +454,67 @@ def main():
             )
 
         mode = "AUTOPILOT" if autopilot else "MANUAL"
-        text = f"{mode}   steer {steer:+.2f}   frames off line: {frames_off_line}"
+
+        average_wobble = wobble / frames if frames > 0 else 0.0
+
+        text = (
+    f"{mode}   steer {steer:+.2f}   "
+    f"frames off line: {frames_off_line}   "
+    f"wobble: {average_wobble:.3f}"
+)
+        
         screen.blit(font.render(text, True, (20, 20, 20)), (12, 12))
+        if lost_frames > 0:
+            screen.blit(
+               font.render(f"lost: {lost_frames}", True, (20, 20, 20)),
+                (12, 60)
+           )
+
+        if line_lost_stop:
+            screen.blit(
+               font.render("LINE LOST: STOPPED", True, (220, 40, 40)),
+                (12, 84)
+                )
+
+
+        lap_text = (
+        f"Laps: {lap_count}   "
+        f"Last lap: {last_lap_time:.2f}s"
+        if last_lap_time is not None
+        else f"Laps: {lap_count}   Last lap: --"
+        )
+
+        screen.blit(
+        font.render(lap_text, True, (20, 20, 20)),
+        (12, 110)
+        )
+
+        speed_mode = (
+            "ADAPTIVE" if adaptive_enabled and autopilot and not line_lost_stop
+            else "ADAPTIVE (inactive)" if adaptive_enabled
+            else "FIXED"
+        )
+
+        speed_text = (
+            f"Speed: {car.speed:.2f} px/frame   "
+            f"Speed control: {speed_mode}"
+            )
+
+        screen.blit(
+        font.render(speed_text, True, (20, 20, 20)),
+        (12, 180)
+        )
+
+        sensor_text = f"Sensors: {sensor_mode}"
+
+        screen.blit(
+        font.render(sensor_text, True, (20, 20, 20)),
+        (12, 210)
+        )
+        
         screen.blit(
             font.render(
-                "[A] autopilot   [R] reset   [Esc] quit",
+                "[A] autopilot   [C] speed mode   [R] reset   [Esc] quit",
                 True,
                 (90, 90, 90)
             ),
@@ -185,3 +528,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
