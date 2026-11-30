@@ -231,6 +231,56 @@ Three-frame temporal filtering substantially suppressed noise-induced steering v
 
 The observed tracking improvement is preliminary because noise-driven results varied between runs. These findings demonstrate a measurable trade-off between sensor-noise rejection, control smoothness, and driving efficiency rather than establishing universally superior filtering performance.
 
+## 7. Challenge G — Obstacle Detection and Emergency Stop — Completed
+
+### Implementation
+
+Implemented a checkpoint-triggered obstacle scenario on the custom circuit. A red rectangular obstacle appears on the left straight after the vehicle enters the existing lap checkpoint. The `O` key enables or disables the scenario.
+
+Obstacle perception operates independently of the five line-following sensors. A forward-facing red-pixel detector and a conservative vehicle-body clearance check support collision prevention.
+
+Upon detecting a hazard, the system latches an emergency stop, setting speed and steering to zero before vehicle movement. The stop cannot be overridden by driving controls or sensing-mode changes; pressing `R` resets the safety state and scenario.
+
+### Validation
+
+Challenge G passed ten bounded headless verification checks covering obstacle activation, detection, collision clearance, safety persistence, reset behavior, and compatibility with existing functionality.
+
+Subsequent manual driving tests confirmed successful autonomous navigation before obstacle appearance, detection on approach, collision-free stopping, and controlled reset.
+
+### Engineering Conclusion
+
+The system successfully demonstrated a dynamic environmental hazard response through independent obstacle perception and safety-supervised motion control.
+
+Collision prevention was verified within the simulator's simplified geometry and instantaneous-stop model. The implementation does not represent physical braking dynamics or establish real-world obstacle-detection reliability.
 
 
+## 8. Challenge H — Extended Sensor Look-Ahead — Completed
 
+### Experimental Setup
+
+Investigated the effect of line-sensor look-ahead distance at a fixed vehicle speed of 10 px/frame, using clean sensor readings and proportional steering (`KP = 0.05`).
+
+Initial trials on the technical custom circuit could not complete a full lap at any tested distance. The vehicle's maximum heading change of 4° per frame corresponds to an approximate minimum turning radius of 143 px at this speed, indicating a motion-model constraint.
+
+To evaluate sensor placement under more suitable track geometry, the experiment was repeated on the original oval without modifying the steering controller.
+
+### Experimental Results
+
+| Sensor distance | Lap time | Off-line frames | Average wobble |
+|---|---:|---:|---:|
+| 25 px | 2.85 s | 39 | 0.0115–0.130* |
+| 40 px | 2.87 s | 53 | 0.155 |
+| 60 px | 2.83 s | 33 | 0.150–0.158 |
+| 80 px | 2.75 s | 0 | 0.340 |
+
+*The reported 25-pixel wobble range requires decimal confirmation.*
+
+The 80-pixel configuration achieved zero observed off-line frames and a 3.5% shorter lap time than the 25-pixel baseline. However, it also produced greater average steering-command variation.
+
+### Engineering Conclusion
+
+Extended look-ahead improved high-speed tracking accuracy in the best-performing tested configuration, but the relationship between sensing distance and performance was non-monotonic.
+
+The experiment illustrates a trade-off between tracking accuracy and steering smoothness, while the custom-circuit failures demonstrate that sensor placement cannot overcome vehicle turning-radius constraints.
+
+The findings apply to the tested simulation configurations and do not establish a universally optimal sensor distance.

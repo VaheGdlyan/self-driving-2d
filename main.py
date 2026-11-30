@@ -32,6 +32,11 @@ MAX_SPEED = 4.0
 MAX_ACCELERATION = 0.05
 MAX_DECELERATION = 0.12
 NOISE_PROBABILITY = 0.05
+OBSTACLE_COLOR = (230, 40, 40)
+OBSTACLE_RECT = pygame.Rect(115, 305, 30, 40)
+OBSTACLE_SENSOR_DISTANCE = 70
+OBSTACLE_SENSOR_START = 14
+OBSTACLE_SENSOR_STEP = 2
 
 
 
@@ -125,6 +130,13 @@ def make_track():
     return track
 
 
+def make_obstacle_layer():
+    """Create an obstacle layer without modifying the line-sensing track."""
+    layer = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+    pygame.draw.rect(layer, OBSTACLE_COLOR, OBSTACLE_RECT)
+    return layer
+
+
 def draw_track_decorations(screen, font):
     """Draw visual details only on screen, leaving the sensor track untouched."""
     if TRACK_MODE != "custom":
@@ -172,6 +184,32 @@ def read_sensors(car, track):
             boolean_readings.append(True)  
 
     return boolean_readings
+
+
+def detect_obstacle(car, obstacle_layer, obstacle_active):
+    """Scan straight ahead for red obstacle pixels."""
+    if not obstacle_active:
+        return False, None
+
+    heading_rad = math.radians(car.heading)
+
+    for distance in range(
+        OBSTACLE_SENSOR_START,
+        OBSTACLE_SENSOR_DISTANCE + 1,
+        OBSTACLE_SENSOR_STEP
+    ):
+        sx = car.x + math.cos(heading_rad) * distance
+        sy = car.y + math.sin(heading_rad) * distance
+
+        if not (0 <= sx < WIDTH and 0 <= sy < HEIGHT):
+            continue
+
+        pixel = obstacle_layer.get_at((int(sx), int(sy)))
+
+        if pixel.a > 0 and pixel[:3] == OBSTACLE_COLOR:
+            return True, (sx, sy)
+
+    return False, None
 
 
 def add_sensor_noise(readings):
@@ -320,12 +358,17 @@ def main():
     clock = pygame.time.Clock()
     font = pygame.font.SysFont(None, 26)
     track = make_track()
+    obstacle_layer = make_obstacle_layer()
     car = Car(*START)
     autopilot = False
     adaptive_enabled = False
     sensor_mode = "CLEAN"
     sensor_filter = SensorFilter() 
     sensor_filter.reset()
+    obstacle_enabled = True
+    obstacle_active = False
+    obstacle_stop = False
+    was_inside_checkpoint = False
     frames_off_line = 0
     steer = 0.0
     last_steer = 0.0
@@ -357,6 +400,11 @@ def main():
                         ]
                     sensor_filter.reset()
 
+                elif event.key == pygame.K_o:
+                    obstacle_enabled = not obstacle_enabled
+                    if not obstacle_enabled:
+                        obstacle_active = False
+
                 elif event.key == pygame.K_r:
                     car = Car(*START)
                     frames_off_line = 0
@@ -371,8 +419,16 @@ def main():
                     lap_start_ms = pygame.time.get_ticks()
                     checkpoint_reached = False
                     sensor_filter.reset()
-                elif event.key == pygame.K_UP and not line_lost_stop and not (autopilot and adaptive_enabled):
-                    car.speed = car.speed + 0.5
+                    obstacle_active = False
+                    obstacle_stop = False
+                    was_inside_checkpoint = False
+                elif (
+                    event.key == pygame.K_UP
+                    and not line_lost_stop
+                    and not obstacle_stop
+                    and not (autopilot and adaptive_enabled)
+                ):
+                    car.speed += 0.5
                 elif event.key == pygame.K_DOWN and not (autopilot and adaptive_enabled):
                     car.speed = max(car.speed - 0.5, 0.0)
 
@@ -395,6 +451,15 @@ def main():
 
         steer = brain(readings) if autopilot else keyboard_steer()  # THINK
 
+        obstacle_detected, obstacle_hit_point = detect_obstacle(
+            car,
+            obstacle_layer,
+            obstacle_active
+        )
+
+        if obstacle_detected:
+            obstacle_stop = True
+
         # Adaptive speed control
         if autopilot and adaptive_enabled and not line_lost_stop:
             error = estimate_line_error(readings)
@@ -403,8 +468,19 @@ def main():
             # Speeds outside the adaptive range approach it at the normal rate.
             car.speed = update_speed(car.speed, target_speed)
 
+        # Keep the car's 14-pixel extent clear throughout the next move.
+        if obstacle_active and car.speed > 0:
+            next_heading = math.radians(car.heading + max(-1.0, min(1.0, steer)) * TURN_RATE)
+            next_x = car.x + math.cos(next_heading) * car.speed
+            next_y = car.y + math.sin(next_heading) * car.speed
+            clearance = OBSTACLE_RECT.inflate(28, 28)
+            if clearance.clipline(
+                (round(car.x), round(car.y)), (round(next_x), round(next_y))
+            ):
+                obstacle_stop = True
+
         # Safety always has priority
-        if line_lost_stop:
+        if line_lost_stop or obstacle_stop:
             car.speed = 0.0
             steer = 0.0
 
@@ -417,8 +493,22 @@ def main():
         car.y - LAP_CHECKPOINT[1]
         )
 
-        if distance <= CHECKPOINT_RADIUS and on_line(track, car.x, car.y):
+        inside_checkpoint = (
+            distance <= CHECKPOINT_RADIUS
+            and on_line(track, car.x, car.y)
+        )
+
+        entered_checkpoint = (
+            inside_checkpoint and not was_inside_checkpoint
+        )
+
+        if inside_checkpoint:
             checkpoint_reached = True
+
+        if entered_checkpoint and obstacle_enabled:
+            obstacle_active = True
+
+        was_inside_checkpoint = inside_checkpoint
 
         # Detect crossing of the start line from left to right
         crossed_start = (
@@ -447,7 +537,23 @@ def main():
             frames_off_line += 1
         screen.blit(track, (0, 0))
         draw_track_decorations(screen, font)
+
+        if obstacle_active:
+            screen.blit(obstacle_layer, (0, 0))
         car.draw(screen)
+
+        heading_rad = math.radians(car.heading)
+        obstacle_sensor_end = (
+            car.x + math.cos(heading_rad) * OBSTACLE_SENSOR_DISTANCE,
+            car.y + math.sin(heading_rad) * OBSTACLE_SENSOR_DISTANCE,
+        )
+        pygame.draw.line(screen, (0, 180, 0),
+                         (round(car.x), round(car.y)),
+                         (round(obstacle_sensor_end[0]), round(obstacle_sensor_end[1])), 2)
+        if obstacle_hit_point is not None:
+            pygame.draw.circle(screen, (255, 220, 0),
+                               (round(obstacle_hit_point[0]), round(obstacle_hit_point[1])), 5)
+
         for (sx, sy) in sensor_points(car):
             pygame.draw.circle(
                 screen, SENSOR_COLOR, (int(sx), int(sy)), 4
@@ -504,6 +610,25 @@ def main():
         font.render(speed_text, True, (20, 20, 20)),
         (12, 180)
         )
+
+
+        obstacle_status = (
+            "DISABLED" if not obstacle_enabled
+            else "ACTIVE" if obstacle_active
+            else "WAITING FOR CHECKPOINT"
+        )
+
+        screen.blit(
+            font.render(f"Obstacle: {obstacle_status}", True, (20, 20, 20)),
+            (12, 240)
+        )
+
+        if obstacle_stop:
+            screen.blit(
+                font.render("OBSTACLE DETECTED: STOPPED", True, (220, 40, 40)),
+                (12, 270)
+            )
+
 
         sensor_text = f"Sensors: {sensor_mode}"
 
