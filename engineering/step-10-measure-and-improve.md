@@ -1,6 +1,7 @@
 # Step 10 — Measure and Improve
 
-**Status:** Wobble meter and Challenge A tested; Challenges B–H pending.  
+**Status:** Wobble meter and Challenges A–H completed and documented.
+
 **Scope:** Complete both required challenges (A, B) and **all** extensions (C–H).  
 **Source:** Assignment 1, Step 10 (pp. 16–18).
 

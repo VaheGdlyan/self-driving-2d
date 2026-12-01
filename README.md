@@ -49,14 +49,29 @@ Five forward-looking sensors sample a separate track surface; clean, noisy, or t
 
 The figures below are the reported observations in [Step 10: Measure and Improve](engineering/step-10-measure-and-improve.md), under the stated track and controller settings. They are limited trials, not statistical performance guarantees. “Wobble” is the cumulative mean absolute frame-to-frame change in steering **command**, not a measure of physical ride comfort. “Off-line frames” counts frames in which the vehicle center is outside the dark track.
 
+### Proportional gain tuning
+
+Original oval, five sensors at 25 px, three-lap runs at fixed speeds of 5 and 8 px/frame; reset between runs. Values are reproduced from Step 10.
+
+| `KP` | Speed 5: off-line | Speed 5: wobble | Speed 8: off-line | Speed 8: wobble |
+|---:|---:|---:|---:|---:|
+| 0.01 | 787 | 0.008 | **Failed to complete** | ~0.008* |
+| 0.03 | 0 | 0.110 | 121 | 0.047 |
+| **0.05** | **0** | **0.210** | **0** | **0.185–0.190** |
+| 0.08 | 0 | 0.355 | 0 | 0.295 |
+| 0.15 | 0 | 0.440–0.450 | 0 | 0.390–0.400 |
+
+*The speed-8 run at `KP = 0.01` did not complete three laps; its wobble is not directly comparable to completed runs.*
+
+**Decision:** `KP = 0.05` was the lowest tested gain with zero off-line frames at both speeds and less steering-command variation than the higher successful gains. The project record places these runs before the 30-frame lost-line stop; Git history does not independently establish run order. Current replays may stop after 30 consecutive frames with no sensor detection, a different measure from off-line frames.
+
+### Other measured results
+
 | Experiment and configuration | Reported observation |
 |---|---|
-| Gain tuning: oval, five sensors at 25 px, three-lap runs | At 8 px/frame, `KP = 0.03` recorded 121 off-line frames; `KP = 0.05` recorded 0. The latter was the lowest tested gain with zero off-line frames at both 5 and 8 px/frame. |
 | Adaptive versus fixed speed: custom circuit, three laps per setting | Mean lap time: 15.24 s at fixed 2 px/frame versus 8.64 s with adaptive 2–4 px/frame (43.3% shorter); 0 off-line frames in both runs. |
 | Noisy versus filtered sensing: custom circuit, 5% flip probability, three laps per mode | Average steering-command variation: 0.260 noisy versus 0.085 filtered (67.3% lower); mean lap time: 9.20 versus 9.49 s. |
 | Sensor look-ahead: oval, fixed 10 px/frame | At 25 px look-ahead, 39 off-line frames; at 80 px, 0. The 80 px run had greater steering-command variation. |
-
-The project record places gain tuning before the 30-frame lost-line stop was introduced. Git history does not independently establish the order of the individual runs. The earlier controller could continue after losing line detection; current safety-enabled replays may stop before reproducing those historical laps. See Step 10 for methods, full tables, and limitations.
 
 ## Run locally
 
