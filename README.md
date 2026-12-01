@@ -4,9 +4,11 @@ A Python/Pygame line-following vehicle with proportional steering, adaptive spee
 
 ## Working prototype
 
-[![Custom-track simulator screenshot; open the final demonstration video](engineering/assets/step-10-custom-track-validation.png)](engineering/assets/self-driving-2d-system-demo.mp4)
 
-[Watch the final system demonstration](engineering/assets/self-driving-2d-system-demo.mp4)
+
+https://github.com/user-attachments/assets/004a5018-6881-4344-ab16-64cfb68255f1
+
+
 
 The recording shows manual and autonomous driving, speed and sensing modes, and the obstacle and lost-line stops. The screenshot is from a separate three-lap custom-track validation; the historical experiments below are documented in the engineering report, not presented as video measurements.
 
