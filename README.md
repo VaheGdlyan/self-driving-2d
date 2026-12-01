@@ -4,13 +4,9 @@ A Python/Pygame line-following vehicle with proportional steering, adaptive spee
 
 ## Working prototype
 
-
-
 https://github.com/user-attachments/assets/004a5018-6881-4344-ab16-64cfb68255f1
 
-
-
-The recording shows manual and autonomous driving, speed and sensing modes, and the obstacle and lost-line stops. The screenshot is from a separate three-lap custom-track validation; the historical experiments below are documented in the engineering report, not presented as video measurements.
+The recording shows manual and autonomous driving, speed and sensing modes, and the obstacle and lost-line stops. Historical trial results below come from the [engineering record](engineering/step-10-measure-and-improve.md), not from this recording.
 
 ## System architecture
 
@@ -28,18 +24,26 @@ flowchart LR
     V --> E
 ```
 
-Five forward-looking sensors sample a separate track surface. The controller averages the angles of sensors that detect the dark line, multiplies that error by `KP`, and clamps the steering command. Adaptive speed, when enabled with autopilot, uses the estimated line direction to set a target between 2 and 4 px/frame. A forward red-pixel scan and next-move clearance check detect the checkpoint-triggered obstacle independently of line sensing. Safety supervision overrides motion after 30 consecutive frames without line detection or an obstacle hazard; either stop remains latched until reset.
+Five forward-looking sensors sample a separate track surface; clean, noisy, or temporally filtered readings feed the line-direction estimate. The controller uses that estimate for proportional steering and, when enabled, a 2–4 px/frame adaptive-speed target. An independent forward obstacle scan and next-move clearance check feed safety supervision, which overrides motion for an obstacle hazard or after 30 consecutive autonomous frames without line detection; either stop remains latched until reset.
 
 ## Capabilities
 
 | Capability | Implementation |
 |---|---|
-| Driving and control | Manual steering or five-sensor proportional autopilot (`KP = 0.05` by default) |
-| Speed and timing | Fixed speed or adaptive speed; checkpoint-armed lap timing |
-| Tracks | Custom circuit by default; original oval available through configuration |
-| Sensor modes | Clean readings, independent 5% Boolean flips, or three-frame temporal filtering of noisy readings |
-| Safety | Latched lost-line and obstacle stops; explicit reset required |
-| Experiments | Gain tuning, noisy sensing, adaptive speed, and high-speed sensor look-ahead |
+| Driving and steering | Manual control or five-sensor proportional autopilot (`KP = 0.05` by default) |
+| Speed and laps | Fixed or adaptive speed; checkpoint-armed lap timing |
+| Track | Custom circuit by default; original oval available through configuration |
+| Sensor modes | Clean readings, independent 5% Boolean flips, or three-frame confirmation of noisy readings |
+| Lost-line safety | Stop after 30 consecutive autonomous frames with no sensor detecting the line |
+| Obstacle safety | Checkpoint-triggered obstacle, independent forward scan, clearance check, and latched stop |
+| Look-ahead | Configurable line-sensor distance for high-speed experiments |
+
+## Engineering views
+
+| Custom-track validation | Sensor-placement study |
+|---|---|
+| ![Autopilot completing three custom-track laps with zero off-line frames](engineering/assets/step-10-custom-track-validation.png) | ![Earlier two-sensor configuration at 60-pixel look-ahead and plus-or-minus 30-degree angles](engineering/assets/sensors-long-distance-d60-a30.png) |
+| Three autonomous laps at 2 px/frame, with zero recorded off-line frames. [Validation details](engineering/step-10-measure-and-improve.md). | Earlier **two-sensor** experiment: at 60 px and ±30°, both sensing points can miss the line. This is not the final five-sensor layout. [Placement study](engineering/step-08-line-sensors.md). |
 
 ## Experimental evidence
 
@@ -51,7 +55,6 @@ The figures below are the reported observations in [Step 10: Measure and Improve
 | Adaptive versus fixed speed: custom circuit, three laps per setting | Mean lap time: 15.24 s at fixed 2 px/frame versus 8.64 s with adaptive 2–4 px/frame (43.3% shorter); 0 off-line frames in both runs. |
 | Noisy versus filtered sensing: custom circuit, 5% flip probability, three laps per mode | Average steering-command variation: 0.260 noisy versus 0.085 filtered (67.3% lower); mean lap time: 9.20 versus 9.49 s. |
 | Sensor look-ahead: oval, fixed 10 px/frame | At 25 px look-ahead, 39 off-line frames; at 80 px, 0. The 80 px run had greater steering-command variation. |
-| Checkpoint-triggered obstacle | Bounded headless checks and manual tests reported detection and a stop before contact in the simplified simulation. |
 
 The project record places gain tuning before the 30-frame lost-line stop was introduced. Git history does not independently establish the order of the individual runs. The earlier controller could continue after losing line detection; current safety-enabled replays may stop before reproducing those historical laps. See Step 10 for methods, full tables, and limitations.
 
