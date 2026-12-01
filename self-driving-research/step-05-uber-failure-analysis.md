@@ -48,6 +48,8 @@ as different objects, including a vehicle, an unknown object,
 and a bicyclist. Reclassification caused previous tracking
 history to be discarded, weakening trajectory prediction.
 
+The NTSB states: “Although the ADS continued to track the pedestrian until the crash, it never accurately classified her as a pedestrian or predicted her path.” (HAR-19/03, Executive Summary, p. v.)
+
 **Plan:** Because the predicted object path was unreliable,
 the system did not recognize the collision risk early enough
 to generate an effective avoidance response.
@@ -165,3 +167,11 @@ https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf
 **Engineering lesson:** Autonomous systems need reliable fallback behavior when their perception becomes insufficient for safe decision-making.
 
 **Assignment reference:** Step 10, Challenge B — "Fail safely when the line is lost."
+
+## AI Assistance
+
+In the final documentation pass, AI was asked to check the NTSB report against this analysis and locate the assignment-required short quotation. It identified the Executive Summary passage above and verified the cited report sections on tracking, emergency braking, and postcrash changes.
+
+## References
+
+- [National Transportation Safety Board, *Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian*, NTSB/HAR-19/03](https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf)

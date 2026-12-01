@@ -21,6 +21,8 @@ Source: https://github.com/autowarefoundation/autoware
 - Sensor complementarity: LiDAR supplies 3D geometric measurements; cameras supply visual information including color and texture.
 - Radar: Not verified for this variant.
 
+The cited AutoSDV overview does not establish the specific ZED IMU and ZED-F9R suite detail above; that configuration detail still requires verification against the suite documentation.
+
 Source: https://docs.autoware.org/2.0.0/reference-design/get-started/AutoSDV/
 
 ## 3. Autonomous-Driving Architecture
@@ -60,23 +62,31 @@ Source: https://newslabntu.github.io/AutoSDV-book/0.1/
 
 ## 6. Source-Code Modules
 
-- `autoware_ndt_scan_matcher` — LiDAR scan matching against map data for pose estimation.
-- `autoware_ground_filter` — Ground versus non-ground separation in LiDAR point clouds.
-- `autoware_motion_velocity_planner` — Planned velocity adjustments based on driving constraints.
+- `autoware_ndt_scan_matcher` — LiDAR scan matching against map data for pose estimation. [Module documentation](https://autowarefoundation.github.io/autoware_core/main/localization/autoware_ndt_scan_matcher/).
+- `autoware_ground_filter` — Ground versus non-ground separation in LiDAR point clouds. [Module documentation](https://autowarefoundation.github.io/autoware_core/main/perception/autoware_ground_filter/).
+- `autoware_motion_velocity_planner` — Planned velocity adjustments based on driving constraints. [Module documentation](https://autowarefoundation.github.io/autoware_core/main/planning/motion_velocity_planner/autoware_motion_velocity_planner/).
 
 Source: https://github.com/autowarefoundation/autoware_core
 
 ## 7. Engineering Judgment
 
 - Strength: Modular components, defined interfaces, replaceability, extensibility.
-- Weakness: Inter-module communication overhead, latency risks, integration complexity.
+- Weakness (engineering inference): Inter-module communication overhead, latency risks, integration complexity.
 - Promising direction: Combining conventional and learned trajectory generators.
 - Evidence limitation: Proposed architecture is not proof of improved real-world safety or performance.
 
 Source: https://docs.autoware.org/main/design/
 
-## References and AI Assistance
+## References
 
-References: Official Autoware repositories and architecture documentation; Autoware Foundation AutoSDV reference design; NEWSLab AutoSDV documentation.
+- [Autoware Foundation, Autoware repository](https://github.com/autowarefoundation/autoware)
+- [Autoware Foundation, AutoSDV reference design](https://docs.autoware.org/2.0.0/reference-design/get-started/AutoSDV/)
+- [Autoware Foundation, Architecture 1.0](https://docs.autoware.org/main/design/autoware-architecture-v1/)
+- [Autoware Foundation, Architecture 2.0](https://docs.autoware.org/main/design/autoware-architecture-v2/)
+- [NEWSLab NTU, AutoSDV documentation](https://newslabntu.github.io/AutoSDV-book/0.1/)
+- [Autoware Foundation, Autoware Core repository](https://github.com/autowarefoundation/autoware_core)
+- [Autoware Foundation, architecture design documentation](https://docs.autoware.org/main/design/)
 
-AI assistance to disclose accurately: Conceptual tutoring, source identification, grammar review.
+## AI Assistance
+
+The existing project record identifies conceptual tutoring, source identification, and grammar review. In the final documentation pass, AI was asked to verify the cited Autoware architecture, hardware, and module sources; it identified direct module documentation and an unresolved sensor-suite detail.

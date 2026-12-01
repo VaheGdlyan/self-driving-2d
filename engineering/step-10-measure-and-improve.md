@@ -62,6 +62,8 @@ Original oval, five sensors, 25-pixel sensing distance; reset between runs.
 
 *The speed-8 run at `KP = 0.01` did not finish three laps; its observed wobble is not directly comparable to completed runs.*
 
+**Historical method note.** The project's experimental record places gain tuning before Challenge B's lost-line stop. Git history shows that the earlier Step 9 controller had no 30-frame stop, but the gain table and stop first appear together in commit `793331e`; the exact order of individual runs cannot be independently established from commits. Under the earlier reported behavior, no line detection retained the previous steering command, so the vehicle could continue moving and potentially recover. The current implementation stops after 30 consecutive frames in which no sensor detects the line; a newer safety-enabled replay may therefore terminate before reproducing a historical lap result. “Frames off line” instead counts frames when the vehicle's center is outside the dark track. These are different measurements.
+
 **Analysis and decision.** At `KP = 0.01`, corrections were too weak to keep the vehicle reliably on the track, despite very low wobble. At `KP = 0.03`, speed 5 succeeded, but speed 8 still recorded 121 off-line frames. Gains of `0.05`, `0.08`, and `0.15` all achieved zero off-line frames at both speeds; however, wobble rose as gain increased. **Selected `KP = 0.05`**: the smallest tested gain achieving zero off-line frames at both speeds, with less wobble than the larger successful gains. This is the **best tested choice under these conditions**, not a globally optimal gain. Set the retained configuration to `KP = 0.05` before Challenge B.
 
 ## 3. Challenge B — Fail Safely When the Line Is Lost — Completed
@@ -93,7 +95,7 @@ The stopped state persists independently of subsequent sensor readings. Speed-in
 
 ### Connection to Step 5 — Uber Autonomous-Vehicle Failure (2018)
 
-The 2018 Uber autonomous-vehicle failure illustrated how unreliable perception and inadequate hazard-response safeguards can leave insufficient time to avoid a collision. Similarly, our original controller continued steering using its previous command after losing the track. Challenge B introduces a bounded lost-detection interval and a persistent safety stop, demonstrating a simplified fallback mechanism that prevents indefinite autonomous movement without line detection.
+The [2018 Uber autonomous-vehicle failure](https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf) illustrated how unreliable perception and inadequate hazard-response safeguards can leave insufficient time to avoid a collision. Similarly, our original controller continued steering using its previous command after losing the track. Challenge B introduces a bounded lost-detection interval and a persistent safety stop, demonstrating a simplified fallback mechanism that prevents indefinite autonomous movement without line detection.
 
 ### Engineering Conclusion
 
@@ -284,3 +286,7 @@ Extended look-ahead improved high-speed tracking accuracy in the best-performing
 The experiment illustrates a trade-off between tracking accuracy and steering smoothness, while the custom-circuit failures demonstrate that sensor placement cannot overcome vehicle turning-radius constraints.
 
 The findings apply to the tested simulation configurations and do not establish a universally optimal sensor distance.
+
+## AI Assistance Disclosure
+
+AI tools were used in this final documentation pass to discover and verify technical sources, clarify and draft citation and disclosure text. Earlier project records also document AI conceptual tutoring and documentation review. AI assistance is acknowledged as part of the development process, not presented as independent experimental evidence. This disclosure does not establish authorship of earlier code, research prose, or measurements.
