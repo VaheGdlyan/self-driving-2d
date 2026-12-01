@@ -79,9 +79,11 @@ The current keyboard controller supports only three steering commands:
 
 The heading change is determined by:
 
-$$
-\Delta\theta=u\times\text{TURN\_RATE}
-$$
+
+```math
+\Delta\theta = u \times \text{TURN\_RATE}
+```
+  
 
 At the default turn rate of 4° per frame, the available heading changes are limited to −4°, 0°, and +4° per frame.
 
