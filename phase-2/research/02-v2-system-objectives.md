@@ -1,3 +1,4 @@
+
 # Phase II — System Objectives and Research Direction
 
 ## 1. Purpose
@@ -54,4 +55,101 @@ Success will be assessed through correctness, observable behavior, reproducibili
 
 Phase II remains a **2D educational and engineering research simulation**. It is not intended to establish real-world autonomous-driving safety or substitute for validation on physical hardware.
 
-Specific models, algorithms, architectural structures, and visual designs remain open research and engineering decisions.
+---
+
+## 6. Vehicle Dynamics — Model Selection
+
+### 6.1. Problem Definition
+
+The V1 vehicle motion model directly modifies vehicle heading through a normalized steering command and advances its position according to a frame-dependent speed value. Although sufficient for the initial line-following task, this representation does not establish physically meaningful relationships between steering geometry, propulsion, braking, tire forces, and rotational motion.
+
+Phase II requires a vehicle model that provides a stronger physical foundation for autonomous control, motion planning, obstacle avoidance, and eventual hardware integration.
+
+### 6.2. Explored Alternatives
+
+The vehicle dynamics investigation covered steering geometry, vehicle kinematics, longitudinal dynamics, propulsion, braking, tire grip, and rotational behavior.
+
+The following modeling approaches were considered:
+
+| Model | Assessment |
+|---|---|
+| Point-mass model | Insufficient representation of vehicle orientation and steering constraints. |
+| Unicycle model | Retains motion simplifications similar to V1 and does not explicitly represent car-like steering geometry. |
+| Kinematic bicycle model | Provides physically meaningful steering geometry but assumes idealized rolling behavior without explicit lateral tire dynamics. |
+| Dynamic bicycle model | Represents longitudinal, lateral, and rotational motion through physical forces, tire behavior, mass, and inertia. |
+| Multi-body model | Introduces mechanical detail beyond the current requirements and scope of the simulation. |
+
+### 6.3. Visual Comparison of Vehicle Models
+
+The following conceptual illustrations introduce the differences between the four principal modeling approaches. They are intended to communicate modeling abstractions rather than serve as formal mathematical or geometrical references.
+
+#### Point-Mass Model
+
+<p align="center">
+  <img src="../assets/Point-Mass.png" alt="Point-mass vehicle model" width="500">
+</p>
+
+<p align="center">
+  <em>Figure 1. Point-mass abstraction representing vehicle position and translational motion without explicit steering geometry.</em>
+</p>
+
+#### Unicycle Model
+
+<p align="center">
+  <img src="../assets/Unicycle-Model.png" alt="Unicycle vehicle model" width="500">
+</p>
+
+<p align="center">
+  <em>Figure 2. Unicycle abstraction representing vehicle position, orientation, forward velocity, and directly controlled angular velocity.</em>
+</p>
+
+#### Kinematic Bicycle Model
+
+<p align="center">
+  <img src="../assets/Kinematic-Bicycle-Model.png" alt="Kinematic bicycle vehicle model" width="500">
+</p>
+
+<p align="center">
+  <em>Figure 3. Single-track kinematic abstraction introducing wheelbase, front-wheel steering, and geometric turning behavior.</em>
+</p>
+
+#### Dynamic Bicycle Model
+
+<p align="center">
+  <img src="../assets/Dynamic-Bicycle-Model.png" alt="Dynamic bicycle vehicle model" width="500">
+</p>
+
+<p align="center">
+  <em>Figure 4. Dynamic single-track abstraction introducing longitudinal and lateral motion, tire forces, and yaw dynamics.</em>
+</p>
+
+### 6.4. Longitudinal Modeling Alternatives
+
+Two approaches to longitudinal motion were additionally considered:
+
+- **Acceleration-based modeling:** Acceleration is directly specified and constrained by predefined physical limits.
+- **Force-based modeling:** Acceleration results from the physical forces acting on the vehicle, including propulsion, braking, and resistance.
+
+The force-based approach provides a more explicit connection between actuator behavior, physical vehicle parameters, and resulting motion.
+
+### 6.5. Selected Modeling Direction
+
+**Decision date:** 2026-12-05
+
+**Selected model: Force-Based Dynamic Bicycle Model.**
+
+Phase II will pursue a force-based dynamic bicycle model as its primary vehicle motion representation.
+
+The force-based approach was selected to establish a stronger connection between simulated vehicle behavior and the physical mechanisms encountered in hardware development. The dynamic bicycle model extends this approach to lateral and rotational motion, enabling investigation of tire forces, sideslip, yaw inertia, and vehicle stability.
+
+Despite its greater mathematical and engineering complexity, this approach is aligned with the project's objectives of physical understanding, meaningful simulation, and preparation for real autonomous vehicle development.
+
+Development will concentrate on a single primary dynamic vehicle model rather than implementing multiple independent vehicle models.
+
+### 6.6. Scope and Further Investigation
+
+This decision establishes the modeling direction, not the final mathematical formulation or implementation specification.
+
+The detailed physical equations, modeling assumptions, actuator representations, tire models, numerical methods, operating limitations, and validation requirements will be investigated in [Vehicle Dynamics Research](03-vehicle-dynamics.md).
+
+Until physical hardware specifications and experimental measurements become available, the simulation will represent a physically grounded reference vehicle rather than a validated model of the competition hardware.
