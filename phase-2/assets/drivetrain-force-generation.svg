@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-labelledby="title desc">
+  <title id="title">Drivetrain force generation and grip constraint</title>
+  <desc id="desc">Motor torque passes through a transmission and efficiency factor to wheel torque, then is converted by radius to requested traction, allocated between axles, combined with brake and lateral requests, and grip limited.</desc>
+  <defs><marker id="dark" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker></defs>
+  <rect width="1000" height="470" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="35" y="43" font-size="23" font-weight="bold">Torque request to axle contact force</text>
+    <text x="35" y="73" font-size="16" fill="#52616f">Forward motoring approximation; all quantities and allocations are configurable.</text>
+    <rect x="35" y="127" width="145" height="86" rx="10" fill="#eef4f8" stroke="#1466a0" stroke-width="2"/>
+    <text x="55" y="159" font-size="18" font-weight="bold">Motor state</text><text x="55" y="190" font-size="20">τ<tspan baseline-shift="sub" font-size="13">m</tspan></text>
+    <rect x="224" y="127" width="165" height="86" rx="10" fill="#f4f6f8" stroke="#687987" stroke-width="2"/>
+    <text x="242" y="159" font-size="18" font-weight="bold">Transmission</text><text x="242" y="189" font-size="19">G · η</text>
+    <rect x="433" y="127" width="160" height="86" rx="10" fill="#f4f6f8" stroke="#687987" stroke-width="2"/>
+    <text x="451" y="159" font-size="18" font-weight="bold">Wheel torque</text><text x="451" y="189" font-size="19">τ<tspan baseline-shift="sub" font-size="12">m</tspan>Gη</text>
+    <rect x="637" y="127" width="165" height="86" rx="10" fill="#eaf4ee" stroke="#23804a" stroke-width="2"/>
+    <text x="655" y="159" font-size="18" font-weight="bold" fill="#23804a">Drive request</text><text x="655" y="190" font-size="18">F<tspan baseline-shift="sub" font-size="12">drive</tspan> = τ<tspan baseline-shift="sub" font-size="12">m</tspan>Gη/r<tspan baseline-shift="sub" font-size="12">w</tspan></text>
+    <path d="M181 170 H217 M390 170 H426 M594 170 H630" stroke="#283849" stroke-width="2.7" marker-end="url(#dark)"/>
+    <path d="M720 216 V282 H582" fill="none" stroke="#283849" stroke-width="2.5" marker-end="url(#dark)"/>
+    <rect x="337" y="287" width="239" height="98" rx="10" fill="#f4f6f8" stroke="#687987" stroke-width="2"/>
+    <text x="356" y="320" font-size="18" font-weight="bold">Axle allocation</text>
+    <text x="356" y="347" font-size="17">drive − brake; lateral F<tspan baseline-shift="sub" font-size="12">y</tspan></text>
+    <text x="356" y="372" font-size="16">F<tspan baseline-shift="sub" font-size="12">i,req</tspan>ʷ = (F<tspan baseline-shift="sub" font-size="12">xi,req</tspan>ʷ, F<tspan baseline-shift="sub" font-size="12">yi,req</tspan>ʷ)</text>
+    <rect x="635" y="287" width="238" height="98" rx="10" fill="#eaf4ee" stroke="#23804a" stroke-width="2"/>
+    <text x="654" y="319" font-size="18" font-weight="bold" fill="#23804a">Grip projection</text>
+    <text x="654" y="349" font-size="17">F<tspan baseline-shift="sub" font-size="12">i</tspan>ʷ = λ<tspan baseline-shift="sub" font-size="12">i</tspan>F<tspan baseline-shift="sub" font-size="12">i,req</tspan>ʷ</text>
+    <text x="654" y="374" font-size="16">‖F<tspan baseline-shift="sub" font-size="12">i</tspan>ʷ‖ ≤ μ<tspan baseline-shift="sub" font-size="12">i</tspan>F<tspan baseline-shift="sub" font-size="12">zi</tspan></text>
+    <path d="M577 336 H628" stroke="#283849" stroke-width="2.7" marker-end="url(#dark)"/>
+    <text x="35" y="440" font-size="16" fill="#52616f">The contact-force cap does not model wheel angular speed, wheelspin or lockup.</text>
+  </g>
+</svg>

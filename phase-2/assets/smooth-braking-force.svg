@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+  <title id="title">Smooth signed braking force</title>
+  <desc id="desc">Normalized braking force equals negative hyperbolic tangent of wheel speed divided by smoothing speed; force is positive for reverse motion, zero at rest, and negative for forward motion.</desc>
+  <defs><marker id="axis" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker></defs>
+  <rect width="900" height="500" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="38" y="42" font-size="23" font-weight="bold">Signed brake force opposes wheel motion</text>
+    <text x="38" y="72" font-size="16">Illustrative v<tspan baseline-shift="sub" font-size="11">b</tspan> = 0.5 m/s; F<tspan baseline-shift="sub" font-size="11">max</tspan> = τ<tspan baseline-shift="sub" font-size="11">b</tspan>/r<tspan baseline-shift="sub" font-size="11">w</tspan>; plotted quantity is F<tspan baseline-shift="sub" font-size="11">brake,x</tspan>ʷ/F<tspan baseline-shift="sub" font-size="11">max</tspan>.</text>
+    <path d="M110 250 H790" fill="none" stroke="#283849" stroke-width="2.2" marker-end="url(#axis)"/>
+    <path d="M450 405 V95" fill="none" stroke="#283849" stroke-width="2.2" marker-end="url(#axis)"/>
+    <text x="797" y="257" font-size="18">Vₓʷ (m/s)</text><text x="461" y="101" font-size="17">normalized F<tspan baseline-shift="sub" font-size="12">brake,x</tspan>ʷ</text>
+    <line x1="135" y1="120" x2="765" y2="120" stroke="#a7b3bd" stroke-width="1.4" stroke-dasharray="7 6"/>
+    <line x1="135" y1="380" x2="765" y2="380" stroke="#a7b3bd" stroke-width="1.4" stroke-dasharray="7 6"/>
+    <path d="M150 120.09 L165 120.13 L180 120.19 L195 120.29 L210 120.43 L225 120.64 L240 120.96 L255 121.43 L270 122.12 L285 123.15 L300 124.68 L315 126.92 L330 130.18 L345 134.9 L360 141.62 L375 150.99 L390 163.68 L405 180.18 L420 200.61 L435 224.34 L450 250 L465 275.66 L480 299.39 L495 319.82 L510 336.32 L525 349.01 L540 358.38 L555 365.1 L570 369.82 L585 373.08 L600 375.32 L615 376.85 L630 377.88 L645 378.57 L660 379.04 L675 379.36 L690 379.57 L705 379.71 L720 379.81 L735 379.87 L750 379.91" fill="none" stroke="#23804a" stroke-width="3.5"/>
+    <circle cx="450" cy="250" r="5" fill="#23804a"/>
+    <text x="197" y="157" font-size="17" fill="#23804a">force forward</text>
+    <text x="583" y="355" font-size="17" fill="#23804a">force rearward</text>
+    <g font-size="16" fill="#52616f"><text x="135" y="276">−2</text><text x="281" y="276">−1</text><text x="443" y="276">0</text><text x="594" y="276">1</text><text x="742" y="276">2</text><text x="422" y="125">+1</text><text x="419" y="387">−1</text></g>
+    <text x="38" y="455" font-size="16" fill="#52616f">F/F<tspan baseline-shift="sub" font-size="11">max</tspan> = −tanh(Vₓʷ/v<tspan baseline-shift="sub" font-size="11">b</tspan>); braking power is nonpositive for either travel direction.</text>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+  <title id="title">Euler and RK4 integration comparison</title>
+  <desc id="desc">For x dot equals minus x, x initially one and half-second steps, Euler falls below the exact exponential while RK4 samples nearly coincide with it.</desc>
+  <defs><marker id="axis" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker></defs>
+  <rect width="900" height="500" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="38" y="42" font-size="23" font-weight="bold">Integration of a stable scalar equation</text>
+    <text x="38" y="72" font-size="17">ẋ = −x, x(0) = 1; step h = 0.5 s. Exact solution: x(t) = e<tspan baseline-shift="super" font-size="12">−t</tspan>.</text>
+    <path d="M140 100 V390 H790" fill="none" stroke="#283849" stroke-width="2.2" marker-end="url(#axis)"/>
+    <text x="805" y="397" font-size="18">t (s)</text><text x="115" y="102" font-size="18">x</text>
+    <text x="118" y="125" font-size="16">1</text><text x="120" y="374" font-size="16">0</text>
+    <path d="M140 120 L155 132.19 L170 143.79 L185 154.82 L200 165.32 L215 175.3 L230 184.8 L245 193.83 L260 202.42 L275 210.59 L290 218.37 L305 225.76 L320 232.8 L335 239.49 L350 245.85 L365 251.91 L380 257.67 L395 263.15 L410 268.36 L425 273.31 L440 278.03 L455 282.52 L470 286.78 L485 290.84 L500 294.7 L515 298.37 L530 301.87 L545 305.19 L560 308.35 L575 311.36 L590 314.22 L605 316.94 L620 319.53 L635 321.99 L650 324.33 L665 326.56 L680 328.68 L695 330.69 L710 332.61 L725 334.43 L740 336.17" fill="none" stroke="#1466a0" stroke-width="3.4"/>
+    <path d="M140 120 L290 245 L440 307.5 L590 338.75 L740 354.38" fill="none" stroke="#bc6513" stroke-width="2.6"/>
+    <g fill="white" stroke="#23804a" stroke-width="3"><circle cx="140" cy="120" r="5"/><circle cx="290" cy="218.31" r="5"/><circle cx="440" cy="277.96" r="5"/><circle cx="590" cy="314.15" r="5"/><circle cx="740" cy="336.11" r="5"/></g>
+    <g fill="#bc6513"><circle cx="140" cy="120" r="4"/><circle cx="290" cy="245" r="4"/><circle cx="440" cy="307.5" r="4"/><circle cx="590" cy="338.75" r="4"/><circle cx="740" cy="354.38" r="4"/></g>
+    <g font-size="16" fill="#52616f"><text x="132" y="415">0</text><text x="281" y="415">0.5</text><text x="435" y="415">1.0</text><text x="585" y="415">1.5</text><text x="735" y="415">2.0</text></g>
+    <line x1="48" y1="449" x2="80" y2="449" stroke="#1466a0" stroke-width="3"/><text x="88" y="455" font-size="16">exact</text>
+    <line x1="200" y1="449" x2="232" y2="449" stroke="#bc6513" stroke-width="3"/><text x="240" y="455" font-size="16">Euler</text>
+    <circle cx="360" cy="449" r="5" fill="white" stroke="#23804a" stroke-width="3"/><text x="373" y="455" font-size="16">RK4 samples</text>
+    <text x="600" y="455" font-size="15" fill="#52616f">Illustrative mathematical example</text>
+  </g>
+</svg>

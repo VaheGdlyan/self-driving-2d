@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative lateral tire-force curve</title>
+  <desc id="desc">Lateral force decreases with positive slip angle; a linear tangent at zero slip transitions toward positive and negative saturation limits.</desc>
+  <defs><marker id="axis" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker></defs>
+  <rect width="900" height="500" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="38" y="42" font-size="23" font-weight="bold">Lateral force versus signed slip angle</text>
+    <text x="38" y="71" font-size="16" fill="#52616f">Illustrative response at fixed normal load and zero longitudinal-force demand</text>
+    <line x1="110" y1="250" x2="790" y2="250" stroke="#283849" stroke-width="2" marker-end="url(#axis)"/>
+    <line x1="450" y1="425" x2="450" y2="90" stroke="#283849" stroke-width="2" marker-end="url(#axis)"/>
+    <text x="797" y="255" font-size="18">α (rad)</text><text x="460" y="100" font-size="18">Fᵧʷ (N)</text>
+    <text x="431" y="273" font-size="16">0</text><text x="206" y="276" font-size="17">negative α</text><text x="611" y="276" font-size="17">positive α</text>
+    <line x1="135" y1="130" x2="760" y2="130" stroke="#a7b3bd" stroke-width="1.5" stroke-dasharray="7 6"/>
+    <line x1="135" y1="370" x2="760" y2="370" stroke="#a7b3bd" stroke-width="1.5" stroke-dasharray="7 6"/>
+    <text x="135" y="117" font-size="16" fill="#52616f">illustrative +F limit</text>
+    <text x="135" y="394" font-size="16" fill="#52616f">illustrative −F limit</text>
+    <path d="M165 132 C290 132 346 176 450 250 C554 324 610 368 735 368" fill="none" stroke="#23804a" stroke-width="4"/>
+    <line x1="240" y1="101" x2="660" y2="399" stroke="#1466a0" stroke-width="2.6" stroke-dasharray="9 6"/>
+    <circle cx="450" cy="250" r="5" fill="#233241"/>
+    <text x="568" y="309" font-size="17" fill="#1466a0">linear tangent: −C<tspan baseline-shift="sub" font-size="12">α</tspan></text>
+    <text x="205" y="154" font-size="16" fill="#23804a">saturation</text>
+    <text x="324" y="210" font-size="16" fill="#23804a">transition</text>
+    <text x="609" y="350" font-size="16" fill="#23804a">transition</text>
+    <text x="636" y="414" font-size="16" fill="#23804a">saturation</text>
+    <text x="38" y="463" font-size="16" fill="#52616f">Curve shape, transition angles, stiffness and limits are schematic, not measured data.</text>
+  </g>
+</svg>

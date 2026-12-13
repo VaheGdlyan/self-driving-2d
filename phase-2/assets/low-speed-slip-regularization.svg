@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+  <title id="title">Low-speed slip-angle regularization</title>
+  <desc id="desc">For fixed wheel-frame lateral velocity 0.2 metres per second and regularization speed 0.5 metres per second, original angle is steep near zero forward speed while the proposed regularized angle is smaller and joins it at higher speed.</desc>
+  <defs><marker id="axis" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker></defs>
+  <rect width="900" height="500" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="38" y="42" font-size="23" font-weight="bold">Low-speed wheel-frame slip direction</text>
+    <text x="38" y="72" font-size="16">Illustrative Vᵧʷ = 0.2 m/s and v<tspan baseline-shift="sub" font-size="11">ε</tspan> = 0.5 m/s; Vₓʷ ≥ 0.</text>
+    <path d="M150 105 V380 H790" fill="none" stroke="#283849" stroke-width="2.2" marker-end="url(#axis)"/>
+    <text x="798" y="387" font-size="18">Vₓʷ (m/s)</text><text x="93" y="92" font-size="18">α (rad)</text>
+    <path d="M150 112.96 L165 191.78 L180 246.48 L195 280.04 L210 301.18 L225 315.31 L240 325.3 L255 332.69 L270 338.35 L285 342.83 L300 346.44 L315 349.42 L330 351.92 L345 354.05 L360 355.88 L375 357.47 L390 358.86 L405 360.09 L420 361.19 L435 362.17 L450 363.06 L465 363.86 L480 364.59 L495 365.25 L510 365.87 L525 366.43 L540 366.95 L555 367.43 L570 367.88 L585 368.29 L600 368.68 L615 369.05 L630 369.39 L645 369.71 L660 370.01 L675 370.3 L690 370.57 L705 370.82 L720 371.06 L735 371.29 L750 371.51" fill="none" stroke="#1466a0" stroke-width="3.2"/>
+    <path d="M150 315.31 L165 316.46 L180 319.55 L195 323.83 L210 328.53 L225 333.14 L240 337.38 L255 341.17 L270 344.49 L285 347.38 L300 349.91 L315 352.11 L330 354.05 L345 355.76 L360 357.27 L375 358.61 L390 359.81 L405 360.89 L420 361.87 L435 362.75 L450 363.56 L465 364.29 L480 364.97 L495 365.59 L510 366.16 L525 366.69 L540 367.18 L555 367.64 L570 368.07 L585 368.46 L600 368.84 L615 369.19 L630 369.52 L645 369.83 L660 370.12 L675 370.39 L690 370.65 L705 370.9 L720 371.14 L735 371.36 L750 371.57" fill="none" stroke="#23804a" stroke-width="3.2"/>
+    <text x="165" y="150" font-size="17" fill="#1466a0">ordinary atan2</text>
+    <text x="177" y="306" font-size="17" fill="#23804a">regularized</text>
+    <g font-size="15" fill="#52616f"><text x="140" y="404">0</text><text x="291" y="404">1</text><text x="441" y="404">2</text><text x="591" y="404">3</text><text x="741" y="404">4</text><text x="117" y="385">0</text><text x="105" y="317">0.4</text><text x="105" y="249">0.8</text><text x="105" y="181">1.2</text><text x="105" y="113">1.6</text></g>
+    <text x="38" y="449" font-size="16" fill="#52616f">At Vₓʷ = 0, Vᵧʷ remains nonzero in this plot; both zero makes ordinary slip undefined.</text>
+    <text x="38" y="475" font-size="16" fill="#52616f">The curves are computed from the stated equations, not from measured tire data.</text>
+  </g>
+</svg>
