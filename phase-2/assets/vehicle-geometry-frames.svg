@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+  <title id="title">Vehicle geometry and reference frames</title>
+  <desc id="desc">Top-view single-track vehicle, positive counterclockwise heading and steering, world and body axes, and front and rear axle distances.</desc>
+  <defs>
+    <marker id="axis" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker>
+    <marker id="orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#bc6513"/></marker>
+    <marker id="dim" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#52616f"/></marker>
+  </defs>
+  <rect width="900" height="500" fill="white"/>
+  <text x="40" y="44" font-family="Arial,sans-serif" font-size="23" font-weight="bold" fill="#233241">Single-track geometry and frames</text>
+  <g font-family="Arial,sans-serif" font-size="17" fill="#233241">
+    <path d="M92 384 H204 M92 384 V278" fill="none" stroke="#283849" stroke-width="2.3" marker-end="url(#axis)"/>
+    <text x="207" y="390">X<tspan baseline-shift="super" font-size="12">W</tspan></text><text x="75" y="271">Y<tspan baseline-shift="super" font-size="12">W</tspan></text><text x="58" y="413">W</text>
+    <path d="M390 250 H655" stroke="#a9b3bc" stroke-width="1.6" stroke-dasharray="7 6"/>
+    <g transform="rotate(-22 390 250)">
+      <rect x="183" y="204" width="414" height="92" rx="30" fill="#f4f6f8" stroke="#687987" stroke-width="2"/>
+      <path d="M190 250 H598" stroke="#a9b3bc" stroke-dasharray="7 6"/>
+      <line x1="390" y1="250" x2="635" y2="250" stroke="#283849" stroke-width="2.5" marker-end="url(#axis)"/>
+      <line x1="390" y1="250" x2="390" y2="143" stroke="#283849" stroke-width="2.5" marker-end="url(#axis)"/>
+      <text x="636" y="244">xᵇ</text><text x="399" y="141">yᵇ</text>
+      <circle cx="390" cy="250" r="7" fill="#283849"/><text x="360" y="276">CG</text>
+      <circle cx="222" cy="250" r="5" fill="#283849"/><circle cx="558" cy="250" r="5" fill="#283849"/>
+      <rect x="214" y="221" width="16" height="58" rx="4" fill="#687987"/>
+      <g transform="rotate(-26 558 250)">
+        <rect x="550" y="221" width="16" height="58" rx="4" fill="#687987"/>
+        <line x1="558" y1="250" x2="558" y2="153" stroke="#283849" stroke-width="2" marker-end="url(#axis)"/>
+        <line x1="558" y1="250" x2="676" y2="250" stroke="#283849" stroke-width="2" marker-end="url(#axis)"/>
+        <text x="681" y="257">xʷ</text><text x="568" y="148">yʷ</text>
+      </g>
+      <path d="M602 250 A44 44 0 0 0 598 231" fill="none" stroke="#bc6513" stroke-width="3" marker-end="url(#orange)"/>
+      <text x="616" y="216" fill="#bc6513">δ &gt; 0</text>
+      <path d="M222 316 H390 M390 316 H558" fill="none" stroke="#52616f" stroke-width="1.6" marker-end="url(#dim)"/>
+      <path d="M222 301 V329 M390 301 V329 M558 301 V329" stroke="#52616f" stroke-width="1.3"/>
+      <text x="296" y="310">l<tspan baseline-shift="sub" font-size="12">r</tspan></text>
+      <text x="466" y="310">l<tspan baseline-shift="sub" font-size="12">f</tspan></text>
+      <path d="M222 359 H558" stroke="#52616f" stroke-width="1.6" marker-end="url(#dim)"/>
+      <text x="382" y="354">L = l<tspan baseline-shift="sub" font-size="12">f</tspan> + l<tspan baseline-shift="sub" font-size="12">r</tspan></text>
+      <text x="183" y="193">Rear axle</text><text x="520" y="193">Front axle</text>
+    </g>
+    <path d="M640 250 A250 250 0 0 0 622 155" fill="none" stroke="#bc6513" stroke-width="3" marker-end="url(#orange)"/>
+    <text x="652" y="207" fill="#bc6513">θ &gt; 0</text>
+    <text x="45" y="463" fill="#bc6513">Positive angles: counterclockwise (viewed from above)</text>
+  </g>
+</svg>

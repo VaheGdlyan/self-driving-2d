@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="470" viewBox="0 0 950 470" role="img" aria-labelledby="title desc">
+  <title id="title">Rigid-body axle velocities</title>
+  <desc id="desc">For forward speed four metres per second, lateral speed 0.2 metres per second, and yaw rate 0.8 radians per second, front and rear axle lateral velocities are 0.552 and negative 0.088 metres per second.</desc>
+  <defs>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#1466a0"/></marker>
+    <marker id="orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#bc6513"/></marker>
+    <marker id="dark" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#283849"/></marker>
+  </defs>
+  <rect width="950" height="470" fill="white"/>
+  <g font-family="Arial,sans-serif" fill="#233241">
+    <text x="40" y="42" font-size="23" font-weight="bold">Local velocity from rigid-body rotation</text>
+    <text x="40" y="74" font-size="17">vₓ = 4 m/s; vᵧ = 0.2 m/s; ω = 0.8 rad/s; l<tspan baseline-shift="sub" font-size="12">f</tspan> = 0.44 m; l<tspan baseline-shift="sub" font-size="12">r</tspan> = 0.36 m</text>
+    <rect x="250" y="193" width="325" height="74" rx="25" fill="#f4f6f8" stroke="#687987" stroke-width="2"/>
+    <line x1="273" y1="230" x2="553" y2="230" stroke="#9aa7b2" stroke-dasharray="7 6"/>
+    <rect x="269" y="207" width="11" height="46" rx="3" fill="#687987"/><rect x="544" y="207" width="11" height="46" rx="3" fill="#687987"/>
+    <circle cx="275" cy="230" r="5" fill="#283849"/><circle cx="410" cy="230" r="6" fill="#283849"/><circle cx="550" cy="230" r="5" fill="#283849"/>
+    <text x="246" y="288" font-size="17">Rear</text><text x="394" y="288" font-size="17">CG</text><text x="534" y="288" font-size="17">Front</text>
+    <line x1="410" y1="230" x2="410" y2="145" stroke="#283849" stroke-width="2" marker-end="url(#dark)"/><text x="418" y="144" font-size="17">+yᵇ</text>
+    <line x1="410" y1="230" x2="505" y2="230" stroke="#283849" stroke-width="2" marker-end="url(#dark)"/><text x="497" y="218" font-size="17">+xᵇ</text>
+    <path d="M466 165 A67 67 0 0 0 371 168" fill="none" stroke="#bc6513" stroke-width="3" marker-end="url(#orange)"/><text x="400" y="119" font-size="18" fill="#bc6513">+ω</text>
+    <line x1="275" y1="230" x2="595" y2="237.04" stroke="#1466a0" stroke-width="3.2" marker-end="url(#blue)"/>
+    <line x1="410" y1="230" x2="730" y2="214" stroke="#1466a0" stroke-width="3.2" marker-end="url(#blue)"/>
+    <line x1="550" y1="230" x2="870" y2="185.84" stroke="#1466a0" stroke-width="3.2" marker-end="url(#blue)"/>
+    <text x="595" y="260" font-size="17" fill="#1466a0">v<tspan baseline-shift="sub" font-size="12">r</tspan> = (4, −0.088) m/s</text>
+    <text x="690" y="202" font-size="17" fill="#1466a0">v<tspan baseline-shift="sub" font-size="12">CG</tspan> = (4, 0.2)</text>
+    <text x="702" y="163" font-size="17" fill="#1466a0">v<tspan baseline-shift="sub" font-size="12">f</tspan> = (4, 0.552)</text>
+    <text x="40" y="358" font-size="17">v<tspan baseline-shift="sub" font-size="12">f,y</tspan> = vᵧ + ωl<tspan baseline-shift="sub" font-size="12">f</tspan> = 0.552 m/s</text>
+    <text x="40" y="388" font-size="17">v<tspan baseline-shift="sub" font-size="12">r,y</tspan> = vᵧ − ωl<tspan baseline-shift="sub" font-size="12">r</tspan> = −0.088 m/s</text>
+    <text x="40" y="435" font-size="16" fill="#52616f">Velocity scale: 80 px per m/s; chassis dimensions use a separate schematic scale.</text>
+  </g>
+</svg>
