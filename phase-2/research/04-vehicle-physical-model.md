@@ -19,7 +19,7 @@ $$
 $C_f$ and $C_r$ are **axle-level** stiffnesses in N/rad, not per-wheel values. Negative slip therefore requests positive lateral force, consistent with Figure 3 of Document 03. The linear relation is local: a physical tire has a near-linear region, a nonlinear transition, and a force limit governed partly by road friction and normal load. Straight-line extrapolation of $-C_i\alpha_i$ at large slip is inadmissible; Section 3 caps the combined requested force.
 
 <p align="center"><img src="../assets/lateral-tire-force-curve.svg" alt="Illustrative lateral tire force versus signed slip angle, with a tangent of negative cornering stiffness at zero, nonlinear transition, and upper and lower saturation" width="720"></p>
-<p align="center"><em>Figure 1. Illustrative odd-symmetric lateral-force response and its small-slip tangent; magnitudes and transition angles are not measured.</em></p>
+<p align="center"><em>Figure 1. Illustrative physical odd-symmetric lateral-force response and its small-slip tangent; the selected linear-request-plus-projection model has a sharper transition. Magnitudes and transition angles are not measured.</em></p>
 
 Understeer means that, as speed or lateral acceleration increases, more steering is required than the low-speed geometric relation predicts; front slip demand is relatively greater after accounting for axle loads and stiffness. Oversteer is the opposite tendency, associated with relatively greater rear slip demand. These are vehicle-level tendencies determined by stiffness, load distribution, drive and brake demand, and operating conditions; neither follows from $C_f$ or $C_r$ alone. Axle saturation can amplify or change the tendency, so a linear prediction does not establish limit-handling behavior.
 
@@ -63,7 +63,7 @@ F_{zf}^{(0)}=\frac{mgl_r}{L},\qquad F_{zr}^{(0)}=\frac{mgl_f}{L},\qquad
 F_{zf}^{(0)}+F_{zr}^{(0)}=mg.
 $$
 
-For quasi-static longitudinal acceleration $a_x$ and CG height $h$, neglecting pitch dynamics, suspension transients, grade, and aerodynamic pitch moment, the signed rearward load shift is $\Delta F_z=ma_xh/L$. Thus $F_{zf}=F_{zf}^{(0)}-\Delta F_z$ and $F_{zr}=F_{zr}^{(0)}+\Delta F_z$: acceleration unloads the front; braking, for $a_x<0$, does the reverse [5]. This relation describes a possible extension, not an additional mechanical degree of freedom. The **initial model uses static loads**. It therefore cannot predict acceleration-dependent grip redistribution.
+For quasi-static longitudinal acceleration $a_x$ and CG height $h_{CG}$, neglecting pitch dynamics, suspension transients, grade, and aerodynamic pitch moment, the signed rearward load shift is $\Delta F_z=ma_xh_{CG}/L$. Thus $F_{zf}=F_{zf}^{(0)}-\Delta F_z$ and $F_{zr}=F_{zr}^{(0)}+\Delta F_z$: acceleration unloads the front; braking, for $a_x<0$, does the reverse [5]. This relation describes a possible extension, not an additional mechanical degree of freedom. The **initial model uses static loads**. It therefore cannot predict acceleration-dependent grip redistribution.
 
 <p align="center"><img src="../assets/longitudinal-load-transfer.svg" alt="Side-view vehicle free-body diagram with CG height, axle distances, upward normal reactions, forward acceleration transferring load rearward and braking transferring load forward" width="720"></p>
 <p align="center"><em>Figure 3. Static reactions and signed quasi-static load transfer on level ground; dimensions and arrows are schematic.</em></p>
@@ -77,7 +77,7 @@ F_{\mathrm{drive}}=\frac{\tau_mG\eta}{r_w},\qquad
 F_{\mathrm{brake}}=\frac{\tau_b}{r_w},\qquad \tau_b\geq0.
 $$
 
-$\tau_b$ denotes **total effective wheel-side brake torque**, so no additional gear factor applies. Configurable nonnegative fractions $q_{d,f}+q_{d,r}=1$ and $q_{b,f}+q_{b,r}=1$ distribute drive and brake requests. For forward rolling, $F_{xi,\mathrm{req}}^w=q_{d,i}F_{\mathrm{drive}}-q_{b,i}F_{\mathrm{brake}}$. Each request is combined with its lateral request before the axle friction projection. The fractions describe equivalent axle allocation; they do not imply that a particular axle is driven or that hardware uses a particular brake balance.
+$\tau_b$ denotes **total effective wheel-side brake torque**, so no additional gear factor applies. Configurable nonnegative fractions $q_{d,f}+q_{d,r}=1$ and $q_{b,f}+q_{b,r}=1$ distribute drive and brake requests. For forward wheel-frame speed $V_{xi}^w\gg v_b$, $F_{xi,\mathrm{req}}^w=q_{d,i}F_{\mathrm{drive}}-q_{b,i}F_{\mathrm{brake}}$ is the limiting form; Document 05 specifies the signed, smoothed brake request used at low speed. Each request is combined with its lateral request before the axle friction projection. The fractions describe equivalent axle allocation; they do not imply that a particular axle is driven or that hardware uses a particular brake balance.
 
 <p align="center"><img src="../assets/drivetrain-force-generation.svg" alt="Motor torque passes through transmission ratio and efficiency to wheel torque and requested traction, then combines with lateral force and is limited by axle grip" width="720"></p>
 <p align="center"><em>Figure 4. Torque-to-force approximation and the subsequent grip constraint; distribution and parameters are configurable.</em></p>
@@ -89,7 +89,7 @@ F_{\mathrm{roll}}\approx C_{rr}mg,\qquad
 F_{\mathrm{drag}}=\tfrac12\rho C_dA v^2.
 $$
 
-$C_{rr}$ is dimensionless, $\rho$ is air density, $C_d$ is dimensionless, $A$ is frontal area, and $v$ is air-relative speed. In the forward operating regime these oppose motion and enter the Document 03 body-force balance as external resistance, **once only**. They must not also be subtracted from axle force requests or represented again as axle losses. The scalar formulas alone do not define force direction at rest, in reverse, or under crosswind; those cases require later handling.
+$C_{rr}$ is dimensionless, $\rho$ is air density, $C_d$ is dimensionless, and $A$ is reference drag area. The initial level-ground, still-air implementation uses $v=\sqrt{v_x^2+v_y^2}$ and signed body-frame drag $(F_{\mathrm{drag},x}^b,F_{\mathrm{drag},y}^b)=-\tfrac12\rho C_dA\,v(v_x,v_y)$. Document 05 defines signed rolling resistance. These enter the Document 03 balance as external resistance, **once only**, outside axle grip projection; $F_{\mathrm{ext},x}^b=F_{\mathrm{drag},x}^b+F_{\mathrm{roll},x}^b$, $F_{\mathrm{ext},y}^b=F_{\mathrm{drag},y}^b$, and $M_{\mathrm{ext},z}=0$. They must not also be subtracted from axle force requests or represented again as axle losses. Reverse driving and crosswind remain outside the initial operating domain.
 
 Torque-to-force conversion is a low-order approximation: it assumes the commanded wheel torque can be represented as requested contact force before grip saturation. An explicit wheel-rotation model would add wheel inertia, angular speed, torque balance, slip-ratio dynamics, and tire slip-to-force behavior [4]. The approximation is suitable for an initial educational model with no wheel-speed measurements, but cannot predict wheelspin, lockup, anti-lock behavior, or transient torque stored in rotating wheels. A friction cap bounds chassis force without reproducing those mechanisms.
 
@@ -135,7 +135,7 @@ The first six derivatives retain Document 03's equations after the forces here a
 | Torque-to-contact-force request | Wheel rotational dynamics require inertia, speed, and slip-to-force parameters. |
 | First-order torque response and rate-limited steering | Detailed motor, brake, and steering mechanisms depend on hardware data. |
 
-The force and moment balances and static load equilibrium are mechanical laws under their stated assumptions. Linear stiffness, a circular grip envelope, proportional projection, constant road-load coefficients, and first-order actuator response are **modeling approximations**. Unmeasured quantities include $C_f,C_r,\mu_i,m,I_z,l_f,l_r,h,r_w,G,\eta,C_{rr},C_dA$, torque limits, response times, and steering limits. Their plausible values and uncertainty must be established before quantitative predictions or hardware claims.
+The force and moment balances and static load equilibrium are mechanical laws under their stated assumptions. Linear stiffness, a circular grip envelope, proportional projection, constant road-load coefficients, and first-order actuator response are **modeling approximations**. Unmeasured quantities include $C_f,C_r,\mu_i,m,I_z,l_f,l_r,h_{CG},r_w,G,\eta,C_{rr},C_dA$, torque limits, response times, and steering limits. Their plausible values and uncertainty must be established before quantitative predictions or hardware claims.
 
 Analytical criteria for future software verification are: zero slip yields zero requested lateral force; the projected force never exceeds $\mu_iF_{zi}$; projection preserves direction when the request is nonzero; static loads sum to $mg$; positive $a_x$ reduces front load in the optional transfer relation; zero torque gives zero requested drive or brake force; and actuator states approach constant admissible targets without exceeding steering-rate limits. These are not completed simulation tests. Numerical integration, low-speed regularization, and stationary handling belong to Document 05.
 
@@ -143,7 +143,7 @@ Analytical criteria for future software verification are: zero slip yields zero 
 
 1. MathWorks. “Bicycle Model.” https://www.mathworks.com/help/vdynblks/ref/bicyclemodel.html
 2. MathWorks. “Fiala Wheel 2DOF.” https://www.mathworks.com/help/vdynblks/ref/fialawheel2dof.html
-3. MathWorks. “Tire-Road Interaction (Magic Formula).” https://www.mathworks.com/help/sdl/ref/tireroadinteractionmagicformula.html
+3. MathWorks. “Combined Slip Wheel 2DOF.” https://www.mathworks.com/help/vdynblks/ref/combinedslipwheel2dof.html
 4. MathWorks. “Longitudinal Wheel.” https://www.mathworks.com/help/autoblks/ref/longitudinalwheel.html
 5. MathWorks. “Vehicle Body 1DOF Longitudinal.” https://www.mathworks.com/help/autoblks/ref/vehiclebody1doflongitudinal.html
 6. MathWorks. “Longitudinal Vehicle.” https://www.mathworks.com/help/sdl/ref/longitudinalvehicle.html

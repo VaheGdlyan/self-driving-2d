@@ -19,7 +19,7 @@
     <line x1="460" y1="245" x2="460" y2="340" stroke="#9aa7b2" stroke-width="1.5" stroke-dasharray="7 6"/>
     <line x1="440" y1="245" x2="440" y2="340" stroke="#283849" stroke-width="1.7"/>
     <path d="M432 245 H448 M432 340 H448" stroke="#283849" stroke-width="1.5"/>
-    <text x="415" y="298" font-size="18">h</text>
+    <text x="415" y="298" font-size="18">hCG</text>
     <line x1="460" y1="254" x2="460" y2="317" stroke="#283849" stroke-width="3" marker-end="url(#dark)"/>
     <text x="474" y="291" font-size="18">mg</text>
     <line x1="270" y1="338" x2="270" y2="237" stroke="#23804a" stroke-width="3.5" marker-end="url(#green)"/>
